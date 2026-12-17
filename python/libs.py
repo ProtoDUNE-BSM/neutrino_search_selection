@@ -3,8 +3,6 @@ import matplotlib.pyplot as plt
 import os
 import sys
 import uproot
-from scipy import stats
-from scipy.special import gammaln
 from name_index_association import *
 from cuts import *
 
@@ -40,51 +38,6 @@ def save_figure(path, **kwargs):
         kwargs.setdefault("bbox_inches", "tight")
     plt.savefig(path, **kwargs)
 
-def create_passing_matrix(all_events, passing_index, weights=None, parameters=None):
-    true_positives = 0
-    false_positives = 0
-    true_negatives = 0
-    false_negatives = 0
-    if weights is None:
-        for idx, ev in enumerate(all_events):
-            if idx in passing_index:
-                if ev[aggregate_dict["trueOriginID"]] >= 1:
-                    true_positives += 1
-                else:
-                    false_positives += 1
-            else:
-                if ev[aggregate_dict["trueOriginID"]] >= 1:
-                    false_negatives += 1
-                else:
-                    true_negatives += 1
-    else:
-        for idx, ev in enumerate(all_events):
-            if idx in passing_index:
-                if ev[aggregate_dict["trueOriginID"]] >= 1:
-                    true_positives += weights[idx]
-                else:
-                    false_positives += weights[idx]
-            else:
-                if ev[aggregate_dict["trueOriginID"]] >= 1:
-                    false_negatives += weights[idx]
-                else:
-                    true_negatives += weights[idx]
-
-    return true_positives, false_positives, true_negatives, false_negatives
-
-def plot_matrix(tp, fp, tn, fn, save_name, title, parameters=None):
-    plt.hist2d([0, 1], [0, 1], bins=(2, 2), range=((0, 2), (0, 2)), cmap='Blues')
-    plt.text(1.5, 1.5, f"{tp:.2f}", ha='center', va='center', color='white', fontsize=16)
-    plt.text(1.5, 0.5, f"{fp:.2f}", ha='center', va='center', color='black', fontsize=16)
-    plt.text(0.5, 1.5, f"{fn:.2f}", ha='center', va='center', color='black', fontsize=16)
-    plt.text(0.5, 0.5, f"{tn:.2f}", ha='center', va='center', color='white', fontsize=16)
-    plt.xticks([0.5, 1.5], ["Not passing", "Passing"], fontsize=12)
-    plt.yticks([0.5, 1.5], ["True not neutrino", "True neutrino"], fontsize=12)
-    plt.subplots_adjust(left=0.26)
-    plt.title(title, fontsize=16)
-    save_figure(save_name)
-    plt.clf()
-
 
 
 def get_files(folder, get_truth=False, get_full_array=False, use_combined=False, parameters=None):
@@ -99,11 +52,6 @@ def get_files(folder, get_truth=False, get_full_array=False, use_combined=False,
     for root, dirs, files in os.walk(folder):
         counter = 0
         print(f"Found {len(files)} files")
-        # if "combined.root" in files and use_combined:
-        #     files = ["combined.root"]
-        # remove combined.root
-        # if "combined.root" in files:
-        #     files.remove("combined.root")
         if use_combined:
             persistent_path = os.path.join(root, "combined.root").replace("/scratch/", "/persistent/") 
             print(f"Checking for combined file at {persistent_path}")
@@ -246,8 +194,6 @@ def get_files(folder, get_truth=False, get_full_array=False, use_combined=False,
                         true_triggerActivityFlag, true_eventSequenceNumber
                     ])
                     true_events.append(true_event)
-                    # print(f"true_eventIDs: {true_eventIDs}, eventIDs: {eventIDs}")
-                    # print(f"True events shape: {true_event.shape}, Event shape: {event.shape}")
 
                     if (true_event.shape[1]) != event.shape[1]:
                         print(f"Warning: Inconsistent number of events in {file}")
@@ -313,10 +259,6 @@ def get_files(folder, get_truth=False, get_full_array=False, use_combined=False,
     events = np.concatenate(events, axis=1)
     events = np.transpose(events)
     if get_truth:
-        # true_events = np.array(true_events)
-        # true_events = np.squeeze(true_events)
-        # if len(files) == 1:
-        #     true_events = np.transpose(true_events)
         true_events = np.concatenate(true_events, axis=1).T
 
     if get_full_array:
@@ -414,7 +356,6 @@ def load_from_folder(folders, get_truth=False, get_full_array=False, use_combine
         normalization_time = parameters["run_parameters"][f"spill_{spill_status}"]["total_time"]
 
     if weights_mode == "1hour":
-        job = f.split("/")[-3]
         all_weights = np.ones(all_events.shape[0]) * (1/normalization_time)
     elif weights_mode == "POT_1hour":
         all_weights = np.array([parameters["run_parameters"][f"spill_{spill_status}"]["total_POT"] / total_POT_MC] * all_events.shape[0])

@@ -2,16 +2,13 @@ import numpy as np
 import matplotlib.pyplot as plt
 import os
 import sys
-import uproot
 import argparse
 import json
-import csv
-from scipy import stats
 
 import emcee
 
 sys.path.append("../python")
-from cuts import cut_thresholds, cuts
+from cuts import cut_thresholds
 from plotting import *
 from libs import *
 from name_index_association import *
@@ -99,155 +96,7 @@ print(f"MC events after TA filter: {np.sum(mc_weights)}")
 print(f"Loaded {len(data_events)} off spill data events")
 print(f"Loaded {len(mc_events)} MC events")
 # ---------------------------------------
-# ------------------- Data loaded, small parenthesis: make a simple csv file with the variables used for the selection -----------------------
-
-interesting_variables_data = {
-    "neutrino_pfp_in_slice": data_events[:, aggregate_dict["numberOfPFParticles"]],
-    "vertexZ": data_events[:, aggregate_dict["vertexZ"]],
-    "vertexY": data_events[:, aggregate_dict["vertexY"]],
-    "num_pf_particles": data_events[:, aggregate_dict["numberOfPFParticles"]],
-    "directionZ": np.maximum(data_events[:, aggregate_dict["directionZ"]], data_events[:, aggregate_dict["directionZ2"]]),
-    "energyDepositedInFirst10cm": data_events[:, aggregate_dict["energyDepositedInFirst10cm"]],
-    "energyDepositedInFifth10cm": data_events[:, aggregate_dict["energyDepositedInFifth10cm"]],
-    "energyDepositedInFifteenth10cm": data_events[:, aggregate_dict["energyDepositedInFifteenth10cm"]],
-    "ROI_Z_size": data_events[:, aggregate_dict["zROIEnd"]] - data_events[:, aggregate_dict["zROIStart"]],
-    "ROI_Z_starting_point_close_to_vertexZ": np.abs(data_events[:, aggregate_dict["vertexZ"]] - data_events[:, aggregate_dict["zROIStart"]]*cut_thresholds["roi_z_scale_factor"]),
-    "Neutrino_Tail_Length_Density": data_events[:, aggregate_dict["lengthOfMuonTrack"]]/(data_events[:, aggregate_dict["zROIStart"]]*cut_thresholds["roi_z_scale_factor"])
-}
-
-interesting_variables_mc = {
-    "neutrino_pfp_in_slice": mc_events[:, aggregate_dict["numberOfPFParticles"]],
-    "vertexZ": mc_events[:, aggregate_dict["vertexZ"]],
-    "vertexY": mc_events[:, aggregate_dict["vertexY"]],
-    "num_pf_particles": mc_events[:, aggregate_dict["numberOfPFParticles"]],
-    "directionZ": np.maximum(mc_events[:, aggregate_dict["directionZ"]], mc_events[:, aggregate_dict["directionZ2"]]),
-    "energyDepositedInFirst10cm": mc_events[:, aggregate_dict["energyDepositedInFirst10cm"]],
-    "energyDepositedInFifth10cm": mc_events[:, aggregate_dict["energyDepositedInFifth10cm"]],
-    "energyDepositedInFifteenth10cm": mc_events[:, aggregate_dict["energyDepositedInFifteenth10cm"]],
-    "ROI_Z_size": mc_events[:, aggregate_dict["zROIEnd"]] - mc_events[:, aggregate_dict["zROIStart"]],
-    "ROI_Z_starting_point_close_to_vertexZ": np.abs(mc_events[:, aggregate_dict["vertexZ"]] - mc_events[:, aggregate_dict["zROIStart"]]*cut_thresholds["roi_z_scale_factor"]),
-    "Neutrino_Tail_Length_Density": mc_events[:, aggregate_dict["lengthOfMuonTrack"]]/(mc_events[:, aggregate_dict["zROIStart"]]*cut_thresholds["roi_z_scale_factor"])
-}
-
-# # save these variables in a csv file for later use in the optimization
-# with open(os.path.join(output_folder_base, "interesting_variables_data.csv"), "w", newline="") as f:
-#     writer = csv.writer(f)
-#     writer.writerow(interesting_variables_data.keys())
-#     for i in range(len(data_events)):
-#         writer.writerow([interesting_variables_data[key][i] for key in interesting_variables_data.keys()])
-
-# with open(os.path.join(output_folder_base, "interesting_variables_mc.csv"), "w", newline="") as f:
-#     writer = csv.writer(f)
-#     writer.writerow(interesting_variables_mc.keys())
-#     for i in range(len(mc_events)):
-#         writer.writerow([interesting_variables_mc[key][i] for key in interesting_variables_mc.keys()])
-
-
-
-# ---------------------------------------
 # ------------------- Data loaded, define functions -----------------------
-
-# def apply_all_cuts( sig_events, sig_weights, sig_true_events, sig_labels, sig_filenames,
-#                     bkg_events, bkg_weights, bkg_labels, bkg_filenames, cut_thresholds, skip_cut=None):
-#     # Helper to apply all cuts except skip_cut (by name)
-#     # Returns: sig_events, sig_weights, sig_true_events, sig_labels, bkg_events, bkg_weights, bkg_labels
-#     # NOTE: cut_thresholds is captured via default argument to avoid late-binding closure issues
-#     def _make_cuts(ct):
-#         return [
-#             ("neutrino_pfp_in_slice", lambda s, b, ct=ct: (
-#                 np.where(s[:, aggregate_dict["numberOfPFParticles"]] >= ct["neutrino_pfp_in_slice"])[0],
-#                 np.where(b[:, aggregate_dict["numberOfPFParticles"]] >= ct["neutrino_pfp_in_slice"])[0]
-#             )),
-#             ("vertex_fiducial_volume", lambda s, b, ct=ct: (
-#                 np.where(
-#                     (s[:, aggregate_dict["vertexZ"]] >= ct["vertex_z_min"]) &
-#                     (s[:, aggregate_dict["vertexY"]] <= ct["vertex_y_max"])
-#                 )[0],
-#                 np.where(
-#                     (b[:, aggregate_dict["vertexZ"]] >= ct["vertex_z_min"]) &
-#                     (b[:, aggregate_dict["vertexY"]] <= ct["vertex_y_max"])
-#                 )[0]
-#             )),
-#             ("daughter_particles", lambda s, b, ct=ct: (
-#                 np.where(s[:, aggregate_dict["numberOfPFParticles"]] >= ct["num_pf_particles_min"])[0],
-#                 np.where(b[:, aggregate_dict["numberOfPFParticles"]] >= ct["num_pf_particles_min"])[0]
-#             )),
-#             ("max_directionZ", lambda s, b, ct=ct: (
-#                 np.where(np.maximum(
-#                     s[:, aggregate_dict["directionZ"]],
-#                     s[:, aggregate_dict["directionZ2"]]
-#                 ) > ct["direction_z_max"])[0],
-#                 np.where(np.maximum(
-#                     b[:, aggregate_dict["directionZ"]],
-#                     b[:, aggregate_dict["directionZ2"]]
-#                 ) > ct["direction_z_max"])[0]
-#             )),
-#             ("energy_first10cm", lambda s, b, ct=ct: (
-#                 np.where(
-#                     (s[:, aggregate_dict["vertexZ"]] >= 450) |
-#                     (s[:, aggregate_dict["energyDepositedInFirst10cm"]] > ct["energy_first10cm_min"])
-#                 )[0],
-#                 np.where(
-#                     (b[:, aggregate_dict["vertexZ"]] >= 450) |
-#                     (b[:, aggregate_dict["energyDepositedInFirst10cm"]] > ct["energy_first10cm_min"])
-#                 )[0]
-#             )),
-#             ("energy_fifth10cm", lambda s, b, ct=ct: (
-#                 np.where(
-#                     (s[:, aggregate_dict["vertexZ"]] >= 410) |
-#                     (s[:, aggregate_dict["energyDepositedInFifth10cm"]] > ct["energy_fifth10cm_min"])
-#                 )[0],
-#                 np.where(
-#                     (b[:, aggregate_dict["vertexZ"]] >= 410) |
-#                     (b[:, aggregate_dict["energyDepositedInFifth10cm"]] > ct["energy_fifth10cm_min"])
-#                 )[0]
-#             )),
-#             ("energy_fifteenth10cm", lambda s, b, ct=ct: (
-#                 np.where(
-#                     (s[:, aggregate_dict["vertexZ"]] >= 310) |
-#                     (s[:, aggregate_dict["energyDepositedInFifteenth10cm"]] > ct["energy_fifteenth10cm_min"])
-#                 )[0],
-#                 np.where(
-#                     (b[:, aggregate_dict["vertexZ"]] >= 310) |
-#                     (b[:, aggregate_dict["energyDepositedInFifteenth10cm"]] > ct["energy_fifteenth10cm_min"])
-#                 )[0]
-#             )),
-#             ("ROI_Z_size", lambda s, b, ct=ct: (
-#                 np.where(s[:, aggregate_dict["zROIEnd"]] - s[:, aggregate_dict["zROIStart"]] > ct["roi_z_size_min"])[0],
-#                 np.where(b[:, aggregate_dict["zROIEnd"]] - b[:, aggregate_dict["zROIStart"]] > ct["roi_z_size_min"])[0]
-#             )),
-#             ("ROI_Z_starting_point_close_to_vertexZ", lambda s, b, ct=ct: (
-#                 np.where(np.abs(s[:, aggregate_dict["vertexZ"]] - s[:, aggregate_dict["zROIStart"]]*ct["roi_z_scale_factor"]) < ct["roi_z_vertex_distance_max"])[0],
-#                 np.where(np.abs(b[:, aggregate_dict["vertexZ"]] - b[:, aggregate_dict["zROIStart"]]*ct["roi_z_scale_factor"]) < ct["roi_z_vertex_distance_max"])[0]
-#             )),
-#             ("Neutrino_Tail_Length_Density", lambda s, b, ct=ct: (
-#                 np.where(s[:, aggregate_dict["lengthOfMuonTrack"]]/(s[:, aggregate_dict["zROIStart"]]*ct["roi_z_scale_factor"]) < ct["tail_length_density_max"])[0],
-#                 np.where(b[:, aggregate_dict["lengthOfMuonTrack"]]/(b[:, aggregate_dict["zROIStart"]]*ct["roi_z_scale_factor"]) < ct["tail_length_density_max"])[0]
-#             ))
-#         ]
-#     local_cuts = _make_cuts(cut_thresholds)
-
-#     # Work on copies
-#     s_ev, s_w, s_true, s_lab, s_fnames = sig_events, sig_weights, sig_true_events, sig_labels, sig_filenames
-#     b_ev, b_w, b_lab, b_fnames = bkg_events, bkg_weights, bkg_labels, bkg_filenames
-
-#     for name, cutfunc in local_cuts:
-#         if skip_cut is not None and name == skip_cut:
-#             continue
-#         idx_s, idx_b = cutfunc(s_ev, b_ev)
-#         s_ev = s_ev[idx_s]
-#         s_w = s_w[idx_s]
-#         if len(s_true) > 0:
-#             s_true = s_true[idx_s]
-#         s_lab = s_lab[idx_s]
-#         s_fnames = [s_fnames[i] for i in idx_s]
-#         b_ev = b_ev[idx_b]
-#         b_w = b_w[idx_b]
-#         b_lab = b_lab[idx_b]
-#         b_fnames = [b_fnames[i] for i in idx_b]
-#         # print(f"After cut {name}: N signal events = {len(s_ev)}, N background events = {len(b_ev)}")
-
-#     return s_ev, s_w, s_true, s_lab, s_fnames, b_ev, b_w, b_lab, b_fnames
 
 def apply_all_cuts( sig_events, sig_weights, sig_true_events, sig_labels, sig_filenames,
                     bkg_events, bkg_weights, bkg_labels, bkg_filenames, cut_thresholds, skip_cut=None):
@@ -487,19 +336,6 @@ def log_likelihood_and_values(theta, mc_events, mc_weights, data_events, data_we
     return f1_score, efficiency, purity, total_mc_events_after_cuts, total_data_events_after_cuts, significance
 
 
-# threshold_boundaries = {
-#     "vertex_z_min": (5, 40),
-#     "vertex_y_max": (500, 600),
-#     "num_pf_particles_min": (2, 10),
-#     "direction_z_max": (0.93, 0.99),
-#     "energy_first10cm_min": (500, 5000),
-#     "energy_fifth10cm_min": (5000, 12000),
-#     "energy_fifteenth10cm_min": (500, 5000),
-#     "roi_z_size_min": (8, 20), 
-#     "roi_z_vertex_distance_max": (15, 35),
-#     "tail_length_density_max": (0.05, 0.35),
-# }
-
 threshold_boundaries = {
     "vertex_z_min": (0, 460),
     "vertex_y_max": (0, 600),
@@ -732,9 +568,6 @@ with open(os.path.join(output_folder_base, "cut_optimization_results.txt"), "w")
         data_events, data_weights, data_labels, data_filenames,
         cut_thresholds=cut_thresholds
     )
-    # efficiency = np.sum(mc_weights_cut) / np.sum(mc_weights) if np.sum(mc_weights) > 0 else 0
-    # purity = np.sum(mc_weights_cut) / (np.sum(mc_weights_cut) + np.sum(data_weights_cut)) if (np.sum(mc_weights_cut) + np.sum(data_weights_cut)) > 0 else 0
-    # f1_score = 2 * (efficiency * purity) / (efficiency + purity) if (efficiency + purity) > 0 else 0
     f1_score, efficiency, purity, total_mc_events_after_cuts, total_data_events_after_cuts, significance = log_likelihood_and_values(
         [cut_thresholds["vertex_z_min"], cut_thresholds["vertex_y_max"], cut_thresholds["num_pf_particles_min"], cut_thresholds["direction_z_max"], cut_thresholds["energy_first10cm_min"], cut_thresholds["energy_fifth10cm_min"], cut_thresholds["energy_fifteenth10cm_min"], cut_thresholds["roi_z_size_min"], cut_thresholds["roi_z_vertex_distance_max"], cut_thresholds["tail_length_density_max"]],
         mc_events, mc_weights, data_events, data_weights

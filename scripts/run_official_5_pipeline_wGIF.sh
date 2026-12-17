@@ -2,7 +2,7 @@
 
 # official_5 pipeline, wGIF++ beam configuration (runs 29424 + 29425, MC wnp04).
 # Background = spill-off data of all official_5 runs. See .claude/context/official_5_settings.md.
-# The MC steps (MC single run, mc_data, data_data and so significance) need "mother_folder_mc" / "mother_folder_run" filled first.
+# official_5 MC is biased (ordered flux, see .claude/context/official_5_settings.md): use official_6 for MC-based results.
 
 # optional first argument: settings subfolder, e.g. "new_cuts/" (default: the standard official_5 JSONs)
 SUB=${1:-}

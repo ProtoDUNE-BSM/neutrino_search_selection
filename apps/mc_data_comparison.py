@@ -1,12 +1,8 @@
 import numpy as np
-import matplotlib.pyplot as plt
 import os
 import sys
-import uproot
 import argparse
 import json
-import csv
-from scipy import stats
 
 
 # import custom libs
