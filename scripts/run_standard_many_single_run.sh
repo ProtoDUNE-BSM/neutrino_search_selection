@@ -9,17 +9,18 @@
 
 # python3 /exp/dune/app/users/dpullia/neutrino_search_selection/apps/single_run.py -j $json_file
 
-# json_file=../analysis_settings/single_run/official_31036.json
-
-# python3 /exp/dune/app/users/dpullia/neutrino_search_selection/apps/single_run.py -j $json_file
-
-json_file=../analysis_settings/single_run/old_MC.json
+json_file=../analysis_settings/single_run/crop_test_29424.json
 
 python3 /exp/dune/app/users/dpullia/neutrino_search_selection/apps/single_run.py -j $json_file
 
-json_file=../analysis_settings/single_run/official_wnp04.json
+json_file=../analysis_settings/single_run/crop_test_29425.json
 
 python3 /exp/dune/app/users/dpullia/neutrino_search_selection/apps/single_run.py -j $json_file
 
+json_file=../analysis_settings/single_run/crop_test_29917.json
 
+python3 /exp/dune/app/users/dpullia/neutrino_search_selection/apps/single_run.py -j $json_file
 
+json_file=../analysis_settings/single_run/crop_test_31036.json
+
+python3 /exp/dune/app/users/dpullia/neutrino_search_selection/apps/single_run.py -j $json_file

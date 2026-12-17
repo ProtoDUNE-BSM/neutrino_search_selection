@@ -8,7 +8,10 @@
 # json_file=../analysis_settings/single_run/new_MC.json
 # json_file=../analysis_settings/single_run/official_2_29425.json
 # json_file=../analysis_settings/single_run/official_2_29424.json
-json_file=../analysis_settings/single_run/official_2_v2.json
-
+# json_file=../analysis_settings/single_run/official_2_v2.json
+# json_file=../analysis_settings/single_run/official_4_29918.json
+# json_file=../analysis_settings/single_run/official_wnp04.json
+# json_file=../analysis_settings/single_run/official_w133.json
+json_file=../analysis_settings/single_run/official_4.json
 
 python3 /exp/dune/app/users/dpullia/neutrino_search_selection/apps/single_run.py -j $json_file

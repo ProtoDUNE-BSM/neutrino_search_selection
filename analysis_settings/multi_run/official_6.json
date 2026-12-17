@@ -1,0 +1,57 @@
+{
+    "folders": {
+        "output_folder_base": "/exp/dune/app/users/dpullia/neutrino_search_selection/out/multi_run/official_6"
+    },
+    "analysis": {
+        "apply_cuts": [false, true],
+        "nbins": 40
+    },
+    "runs": [
+        {
+            "label": "29424",
+            "folders": ["/pnfs/dune/persistent/users/dpullia/2027/official_6_29424/fnal/24157"]
+        },
+        {
+            "label": "29425",
+            "folders": ["/pnfs/dune/persistent/users/dpullia/2027/official_6_29425/fnal/24158"]
+        },
+        {
+            "label": "29918",
+            "folders": ["/pnfs/dune/persistent/users/dpullia/2027/official_6_29918/fnal/24159"]
+        },
+        {
+            "label": "31036",
+            "folders": ["/pnfs/dune/persistent/users/dpullia/2027/official_6_31036/fnal/24160"]
+        },
+        {
+            "label": "31107",
+            "folders": ["/pnfs/dune/persistent/users/dpullia/2027/official_6_31107/fnal/24161"]
+        }
+    ],
+    "comparisons": [
+        {
+            "name": "spill_off",
+            "label": "official_6 off spill",
+            "SPILL_STATUS": "off",
+            "runs": ["29424", "29425", "29918", "31036", "31107"]
+        },
+        {
+            "name": "spill_on",
+            "label": "official_6 on spill",
+            "SPILL_STATUS": "on",
+            "runs": ["29424", "29425", "29918", "31107"]
+        },
+        {
+            "name": "spill_on_w133",
+            "label": "official_6 on spill, w133",
+            "SPILL_STATUS": "on",
+            "runs": ["29918", "31107"]
+        },
+        {
+            "name": "spill_all",
+            "label": "official_6 on+off spill",
+            "SPILL_STATUS": "all",
+            "runs": ["29424", "29425", "29918", "31036", "31107"]
+        }
+    ]
+}

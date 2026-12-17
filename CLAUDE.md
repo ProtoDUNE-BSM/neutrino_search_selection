@@ -64,17 +64,21 @@ ROOT files live on `/pnfs/dune/scratch/users/dpullia/` (FNAL dCache).
 | `cuts_with_mc` | `(sig, bkg, mc) → (idx_s, idx_b, idx_mc)` | cut_optimization, data_data |
 | `cuts_single` | `(sig,) → idx_s` | single_run |
 
+Cuts are applied sequentially in list order (each acts on the survivors of the previous one); `apply_all_cuts*` accept `skip_cut` for N−1 studies. `cut_thresholds` in `python/cuts.py` is the source of truth — values below may lag behind it.
+
 Current cuts (in order):
 1. `neutrino_pfp_in_slice` — numberOfPFParticles ≥ 0
-2. `vertex_fiducial_volume` — vertexZ ≥ 20, vertexY ≤ 400 (`cut_thresholds['vertex_y_max']` in `python/cuts.py`)
-3. `daughter_particles` — numberOfPFParticles ≥ 7.6
-4. `max_directionZ` — max(directionZ, directionZ2) > 0.965
-5. `energy_first10cm` — energyDepositedInFirst10cm > 774 (if vertexZ < 450)
-6. `energy_fifth10cm` — energyDepositedInFifth10cm > 1735 (if vertexZ < 410)
-7. `energy_fifteenth10cm` — energyDepositedInFifteenth10cm > 3207 (if vertexZ < 310)
-8. `ROI_Z_size` — zROIEnd − zROIStart > 23.76
-9. `ROI_Z_starting_point_close_to_vertexZ` — |vertexZ − zROIStart×4.6| < 34.21
-10. `Neutrino_Tail_Length_Density` — lengthOfMuonTrack / (zROIStart×4.6) < 0.43
+2. `vertex_fiducial_volume` — vertexZ ≥ 20, vertexY ≤ 400
+3. `daughter_particles` — numberOfPFParticles ≥ 6
+4. `max_directionZ` — max(directionZ, directionZ2) > 0.97
+5. `energy_first10cm` — energyDepositedInFirst10cm > 3000
+6. `energy_fifth10cm` — energyDepositedInFifth10cm > 10000
+7. `energy_fifteenth10cm` — energyDepositedInFifteenth10cm > 3000
+8. `ROI_Z_size` — zROIEnd − zROIStart > 15
+9. `ROI_Z_starting_point_close_to_vertexZ` — |vertexZ − zROIStart×4.6| < 20
+10. `Neutrino_Tail_Length_Density` — lengthOfMuonTrack / (zROIStart×4.6) < 0.2
+
+The energy cuts have no vertexZ dependence (applied to all events).
 
 ## Running analyses
 First cd into the scripts/ directory, then run the desired script. For example:
@@ -106,3 +110,7 @@ Cut optimisation adds a `"settings"` block: `nsteps`, `nwalkers`, `nburn` (emcee
 - Input data: `/pnfs/dune/scratch/users/dpullia/`
 - Output: `/exp/dune/app/users/dpullia/neutrino_search_selection/out/`
 - TP monitor CSVs: `/exp/dune/app/users/dpullia/unblinding/all_beam_monitor_*.csv`
+
+## Context notes
+
+`.claude/context/` holds what the code doesn't say: how to trace input folders to their reco and analyzer workflows, the reco and analyzer configurations behind each production, and past investigations. Start at [.claude/context/README.md](.claude/context/README.md). Before comparing productions or trusting directions from crop-window / official_5 ntuples, read `analyzer.md` there.

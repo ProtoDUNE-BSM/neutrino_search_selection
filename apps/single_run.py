@@ -19,11 +19,15 @@ from name_index_association import *
 
 parser = argparse.ArgumentParser(description='Process some integers.')
 parser.add_argument('-j', type=str, help='the json file with the parameters')
+parser.add_argument('--plot-format', type=str, choices=['png', 'pdf'], default=None, help='format of the saved plots (overrides "plot_format" in the json, default png)')
 args = parser.parse_args()
 
 # Load the parameters from the json file
 with open(args.j) as f:
     parameters = json.load(f)
+apply_cut_thresholds_override(parameters)
+
+set_plot_format(args.plot_format or parameters.get("plot_format", "png"))
 
 
 events_target = parameters["events_target"] if "events_target" in parameters else None
@@ -152,13 +156,53 @@ dump_information_events_single(  run_events_orig, run_weights_orig, run_true_eve
 )
 
 # ----------------------------------------------
+# Apply all cuts once (reused below for the vertex-X sign check and, for MC, the vertex resolution plots)
+run_ev_cut, run_w_cut, run_true_cut, run_lab_cut, run_fnames_cut = apply_all_cuts_single(
+    run_events_orig, run_weights_orig, run_true_events_orig, run_labels_orig, run_filenames_orig,
+    cuts=cuts_single, skip_cut=None
+)
+
+# ----------------------------------------------
+# Vertex X sign check: reco X sign is trustworthy even when the reco X value itself is not.
+reco_vertex_x_before = run_events_orig[:, aggregate_dict["vertexX"]]
+n_pos_reco_before = int(np.sum(reco_vertex_x_before > 0))
+n_neg_reco_before = int(np.sum(reco_vertex_x_before < 0))
+w_pos_reco_before = float(np.sum(run_weights_orig[reco_vertex_x_before > 0]))
+w_neg_reco_before = float(np.sum(run_weights_orig[reco_vertex_x_before < 0]))
+
+reco_vertex_x = run_ev_cut[:, aggregate_dict["vertexX"]]
+n_pos_reco = int(np.sum(reco_vertex_x > 0))
+n_neg_reco = int(np.sum(reco_vertex_x < 0))
+w_pos_reco = float(np.sum(run_w_cut[reco_vertex_x > 0]))
+w_neg_reco = float(np.sum(run_w_cut[reco_vertex_x < 0]))
+
+with open(os.path.join(output_folder_base, "vertex_x_sign_counts.txt"), "w") as f:
+    f.write(f"Before selection - Reco vertex X > 0: {n_pos_reco_before} events (weighted: {w_pos_reco_before})\n")
+    f.write(f"Before selection - Reco vertex X < 0: {n_neg_reco_before} events (weighted: {w_neg_reco_before})\n")
+    f.write(f"After selection - Reco vertex X > 0: {n_pos_reco} events (weighted: {w_pos_reco})\n")
+    f.write(f"After selection - Reco vertex X < 0: {n_neg_reco} events (weighted: {w_neg_reco})\n")
+
+    if len(run_true_events_orig) > 0 and len(run_true_cut) > 0:
+        true_vertex_x_before = run_true_events_orig[:, true_dict["vertexX"]]
+        n_pos_true_before = int(np.sum(true_vertex_x_before > 0))
+        n_neg_true_before = int(np.sum(true_vertex_x_before < 0))
+        w_pos_true_before = float(np.sum(run_weights_orig[true_vertex_x_before > 0]))
+        w_neg_true_before = float(np.sum(run_weights_orig[true_vertex_x_before < 0]))
+
+        true_vertex_x = run_true_cut[:, true_dict["vertexX"]]
+        n_pos_true = int(np.sum(true_vertex_x > 0))
+        n_neg_true = int(np.sum(true_vertex_x < 0))
+        w_pos_true = float(np.sum(run_w_cut[true_vertex_x > 0]))
+        w_neg_true = float(np.sum(run_w_cut[true_vertex_x < 0]))
+
+        f.write(f"Before selection - True vertex X > 0: {n_pos_true_before} events (weighted: {w_pos_true_before})\n")
+        f.write(f"Before selection - True vertex X < 0: {n_neg_true_before} events (weighted: {w_neg_true_before})\n")
+        f.write(f"After selection - True vertex X > 0: {n_pos_true} events (weighted: {w_pos_true})\n")
+        f.write(f"After selection - True vertex X < 0: {n_neg_true} events (weighted: {w_neg_true})\n")
+
+# ----------------------------------------------
 # MC vertex resolution plots (only when truth info is available)
 if len(run_true_events_orig) > 0:
-    run_ev_cut, run_w_cut, run_true_cut, run_lab_cut, run_fnames_cut = apply_all_cuts_single(
-        run_events_orig, run_weights_orig, run_true_events_orig, run_labels_orig, run_filenames_orig,
-        cuts=cuts_single, skip_cut=None
-    )
-
     if len(run_ev_cut) > 0:
         label = parameters["run"]["label"]
         nbins = parameters["analysis"]["nbins"]
@@ -196,6 +240,55 @@ if len(run_true_events_orig) > 0:
 
         plt.suptitle(f"{label}: Vertex Resolution (all cuts applied)", fontsize=14)
         plt.tight_layout()
-        plt.savefig(os.path.join(output_folder_base, "mc_vertex_resolution.png"))
+        save_figure(os.path.join(output_folder_base, "mc_vertex_resolution.png"))
         plt.close()
         print(f"Saved mc_vertex_resolution.png with {len(run_ev_cut)} events passing all cuts.")
+
+# ----------------------------------------------
+# MC truth distributions: true vertex, true direction and true energy, before and after all cuts
+if len(run_true_events_orig) > 0:
+    label = parameters["run"]["label"]
+    nbins = parameters["analysis"]["nbins"]
+
+    def true_direction(true_events):
+        p = true_events[:, [true_dict["momentumX"], true_dict["momentumY"], true_dict["momentumZ"]]]
+        p_norm = np.linalg.norm(p, axis=1, keepdims=True)
+        return p / np.where(p_norm > 0, p_norm, 1)
+
+    dir_before = true_direction(run_true_events_orig)
+    dir_after = true_direction(run_true_cut) if len(run_true_cut) > 0 else np.empty((0, 3))
+
+    # (name, before, after, range, xlabel); direction ranges come from the data since the beam is almost along +Z
+    true_plots = {
+        "mc_true_vertex.png": [
+            ("Vertex X", run_true_events_orig[:, true_dict["vertexX"]], run_true_cut[:, true_dict["vertexX"]] if len(run_true_cut) > 0 else [], (-360, 360), "True Vertex X [cm]"),
+            ("Vertex Y", run_true_events_orig[:, true_dict["vertexY"]], run_true_cut[:, true_dict["vertexY"]] if len(run_true_cut) > 0 else [], (0, 610), "True Vertex Y [cm]"),
+            ("Vertex Z", run_true_events_orig[:, true_dict["vertexZ"]], run_true_cut[:, true_dict["vertexZ"]] if len(run_true_cut) > 0 else [], (0, 470), "True Vertex Z [cm]"),
+        ],
+        "mc_true_direction.png": [
+            (f"Direction {c}", dir_before[:, i], dir_after[:, i], tuple(np.percentile(dir_before[:, i], [0.1, 99.9])), f"True Direction {c}")
+            for i, c in enumerate(["X", "Y", "Z"])
+        ],
+        "mc_true_energy.png": [
+            ("Energy", run_true_events_orig[:, true_dict["energy"]], run_true_cut[:, true_dict["energy"]] if len(run_true_cut) > 0 else [], (0, 200), "True Neutrino Energy [GeV]"),
+        ],
+    }
+
+    for plot_file, panels in true_plots.items():
+        fig, axes = plt.subplots(1, len(panels), figsize=(6 * len(panels), 5), squeeze=False)
+        for ax, (name, before, after, hist_range, xlabel) in zip(axes[0], panels):
+            ax.hist(before, bins=nbins, range=hist_range, weights=run_weights_orig/np.sum(run_weights_orig), color="orange", alpha=0.5, label="Before cuts")
+            if len(after) > 0:
+                ax.hist(after, bins=nbins, range=hist_range, weights=run_w_cut/np.sum(run_w_cut), histtype="step", color="blue", linewidth=1.5, label="After all cuts")
+            ax.locator_params(axis="x", nbins=5)
+            ax.set_xlabel(xlabel)
+            ax.set_ylabel("Normalized counts")
+            ax.set_title(f"True {name}")
+            ax.grid(alpha=0.5)
+            ax.legend()
+        plt.suptitle(f"{label}: MC truth\nbefore cuts: {len(run_true_events_orig)} events, after all cuts: {len(run_true_cut)} events", fontsize=14)
+        plt.tight_layout()
+        save_figure(os.path.join(output_folder_base, plot_file))
+        plt.close()
+        print(f"Saved {plot_file}")
+

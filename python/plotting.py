@@ -274,7 +274,7 @@ def run_all_triple_hist(
     plt.xlabel('$\\cos(\\theta_{{\\mathrm{{beam}}}})$ Hits')
     plt.ylabel('$\\cos(\\theta_{{\\mathrm{{beam}}}})$ PFP')
     plt.title(f"{label_sig} $\\cos(\\theta_{{\\mathrm{{beam}}}})$ Hits vs $\\cos(\\theta_{{\\mathrm{{beam}}}})$ PFP")
-    plt.savefig(os.path.join(output_folder_base, "sig_directionZ_vs_directionZ2.png"))
+    save_figure(os.path.join(output_folder_base, "sig_directionZ_vs_directionZ2.png"))
     plt.close()
     plt.figure(figsize=(8, 6))
     plt.hist2d(
@@ -290,7 +290,7 @@ def run_all_triple_hist(
     plt.xlabel('$\\cos(\\theta_{{\\mathrm{{beam}}}})$ Hits')
     plt.ylabel('$\\cos(\\theta_{{\\mathrm{{beam}}}})$ PFP')
     plt.title(f"{label_bkg} $\\cos(\\theta_{{\\mathrm{{beam}}}})$ Hits vs $\\cos(\\theta_{{\\mathrm{{beam}}}})$ PFP")
-    plt.savefig(os.path.join(output_folder_base, "bkg_directionZ_vs_directionZ2.png"))
+    save_figure(os.path.join(output_folder_base, "bkg_directionZ_vs_directionZ2.png"))
     plt.close()
 
     # on the same histogram, directionZ vs directionZ2 vs max direction
@@ -329,7 +329,7 @@ def run_all_triple_hist(
     plt.ylabel('Counts')
     plt.title(f"{label_bkg} $\\cos(\\theta_{{\\mathrm{{beam}}}})$ Hits, PFP and Max")
     plt.legend()
-    plt.savefig(os.path.join(output_folder_base, "bkg_direction_histograms.png"))
+    save_figure(os.path.join(output_folder_base, "bkg_direction_histograms.png"))
     plt.close()
 
     plt.figure(figsize=(8, 6))
@@ -367,7 +367,7 @@ def run_all_triple_hist(
     plt.ylabel('Counts')
     plt.title(f"{label_sig} $\\cos(\\theta_{{\\mathrm{{beam}}}})_{{\\mathrm{{max}}}}$ Hits, PFP and Max")
     plt.legend()
-    plt.savefig(os.path.join(output_folder_base, "sig_direction_histograms.png"))
+    save_figure(os.path.join(output_folder_base, "sig_direction_histograms.png"))
     plt.close()
 
     # ----------------------------------------------
@@ -2144,7 +2144,7 @@ def run_all_triple_hist_stack(
     plt.ylabel("Vertex Y (cm)")
     plt.title(f"{label_sig} vs {label_bkg}. Vertex Z vs Vertex Y")
     plt.legend()
-    plt.savefig(f"{output_folder_base}/sig_bkg_vertexZ_vs_vertexY_scatter.png")
+    save_figure(f"{output_folder_base}/sig_bkg_vertexZ_vs_vertexY_scatter.png")
     plt.close()
 
     # Number of PFParticles (skip daughter_particles)
@@ -2439,7 +2439,7 @@ def run_all_triple_hist_single(
     plt.xlabel('$\\cos(\\theta_{{\\mathrm{{beam}}}})$ Hits')
     plt.ylabel('$\\cos(\\theta_{{\\mathrm{{beam}}}})$ PFP')
     plt.title(f"{label_sig} $\\cos(\\theta_{{\\mathrm{{beam}}}})$ Hits vs $\\cos(\\theta_{{\\mathrm{{beam}}}})$ PFP")
-    plt.savefig(os.path.join(output_folder_base, "directionZ_vs_directionZ2.png"))
+    save_figure(os.path.join(output_folder_base, "directionZ_vs_directionZ2.png"))
     plt.close()
 
     # Direction comparison plot
@@ -2478,7 +2478,7 @@ def run_all_triple_hist_single(
     plt.ylabel('Counts')
     plt.title(f"{label_sig} $\\cos(\\theta_{{\\mathrm{{beam}}}})$ Hits, PFP and Max")
     plt.legend()
-    plt.savefig(os.path.join(output_folder_base, "direction_histograms.png"))
+    save_figure(os.path.join(output_folder_base, "direction_histograms.png"))
     plt.close()
 
     # ============================================================

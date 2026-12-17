@@ -1,0 +1,71 @@
+{
+    "folders": {
+        "mother_folder_data": [
+            "/pnfs/dune/persistent/users/dpullia/2027/official_5_29424/fnal/23823",
+            "/pnfs/dune/persistent/users/dpullia/2027/official_5_29425/fnal/23824",
+            "/pnfs/dune/persistent/users/dpullia/2027/official_5_29918/fnal/23816",
+            "/pnfs/dune/persistent/users/dpullia/2027/official_5_31036/fnal/23825"
+        ],
+        "mother_folder_mc": [
+            "/pnfs/dune/persistent/users/dpullia/2027/official_5_MC_wnp04/fnal/23931",
+            "/pnfs/dune/persistent/users/dpullia/2027/official_5_MC_wnp04/fnal/23932"
+        ],
+        "output_folder_base": "/exp/dune/app/users/dpullia/neutrino_search_selection/out/standard_mc_data/official_5_wGIF"
+    },
+    "analysis": {
+        "apply_cuts": true,
+        "nbins": 40,
+        "TP_RATE": "all"
+    },
+    "data": {
+        "SPILL_STATUS": "off",
+        "label": "Off spill data (all runs)",
+        "GET_TRUTH": false,
+        "WEIGHT_MODE": "1hour",
+        "USE_COMBINED": true,
+        "TP_RATE": "all",
+        "tp_monitor_files": [],
+        "run_parameters": {
+            "spill_on": {
+                "total_POT": 7.5328e+16,
+                "total_time": 31.8147
+            },
+            "spill_off": {
+                "total_POT": 0,
+                "total_time": 102.2679
+            },
+            "spill_all": {
+                "total_POT": 7.5328e+16,
+                "total_time": 134.0826
+            }
+        }
+    },
+    "mc": {
+        "SPILL_STATUS": "on",
+        "label": "MC Neutrinos (wnp04)",
+        "GET_TRUTH": true,
+        "WEIGHT_MODE": "POT_1hour",
+        "USE_COMBINED": true,
+        "TP_RATE": "mc",
+        "tp_monitor_files": [],
+        "run_parameters": {
+            "spill_on": {
+                "total_POT": 4.059e+16,
+                "total_time": 16.5387
+            },
+            "spill_off": {
+                "total_POT": 0,
+                "total_time": 44.6886
+            },
+            "spill_all": {
+                "total_POT": 4.059e+16,
+                "total_time": 61.2273
+            }
+        }
+    },
+    "timing": {
+        "total_time_high_tp_rate": 0,
+        "total_time_low_tp_rate": 0,
+        "total_time_all_tp_rate": 16.5387
+    }
+}

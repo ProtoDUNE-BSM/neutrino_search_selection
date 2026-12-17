@@ -1,0 +1,41 @@
+{
+    "folders": {
+        "mother_folder_run": [
+            "/pnfs/dune/persistent/users/dpullia/2027/official_6_31107/fnal/24161"
+        ],
+        "output_folder_base": "/exp/dune/app/users/dpullia/neutrino_search_selection/out/single/official_6_w133_31107_spill_on/"
+    },
+    "analysis": {
+        "apply_cuts": true,
+        "nbins": 40,
+        "TP_RATE": "all"
+    },
+    "run": {
+        "SPILL_STATUS": "on",
+        "label": "On spill data (w133, run 31107)",
+        "GET_TRUTH": false,
+        "WEIGHT_MODE": "1hour",
+        "USE_COMBINED": true,
+        "TP_RATE": "all",
+        "tp_monitor_files": [],
+        "run_parameters": {
+            "spill_on": {
+                "total_POT": 3.5627e+16,
+                "total_time": 15.564
+            },
+            "spill_off": {
+                "total_POT": 0,
+                "total_time": 47.0503
+            },
+            "spill_all": {
+                "total_POT": 3.5627e+16,
+                "total_time": 62.6143
+            }
+        }
+    },
+    "timing": {
+        "total_time_high_tp_rate": 0,
+        "total_time_low_tp_rate": 15.564,
+        "total_time_all_tp_rate": 15.564
+    }
+}

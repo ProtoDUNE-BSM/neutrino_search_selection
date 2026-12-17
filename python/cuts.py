@@ -1,3 +1,4 @@
+import json
 import numpy as np
 from name_index_association import *
 
@@ -17,6 +18,23 @@ cut_thresholds = {
     "tail_length_density_max": 0.2,
     "roi_z_scale_factor": 460/100
 }
+
+
+def apply_cut_thresholds_override(parameters):
+    # If the json has "cut_thresholds_file" (e.g. best_cut_thresholds.json written by cut_optimization.py),
+    # overwrite cut_thresholds in place: the cut lambdas below and every "from cuts import *" share this dict.
+    path = parameters.get("cut_thresholds_file")
+    if not path:
+        return
+    with open(path) as f:
+        override = json.load(f)
+    unknown = set(override) - set(cut_thresholds)
+    if unknown:
+        raise KeyError(f"Unknown cut thresholds {sorted(unknown)} in {path}")
+    cut_thresholds.update(override)
+    print(f"Cut thresholds overridden from {path}:")
+    for key, value in cut_thresholds.items():
+        print(f"    {key}: {value}")
 
 # cut_thresholds = {
 #     "neutrino_pfp_in_slice": 0,

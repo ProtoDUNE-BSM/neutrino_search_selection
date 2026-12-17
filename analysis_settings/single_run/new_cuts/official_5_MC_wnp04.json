@@ -1,0 +1,44 @@
+{
+    "cut_thresholds_file": "/exp/dune/app/users/dpullia/neutrino_search_selection/out/new_cuts/cut_optimization/official_5_wnp04_nsteps_5000/best_cut_thresholds.json",
+    "folders": {
+        "mother_folder_run": [
+            "/pnfs/dune/persistent/users/dpullia/2027/official_5_MC_wnp04/fnal/23931",
+            "/pnfs/dune/persistent/users/dpullia/2027/official_5_MC_wnp04/fnal/23932"
+        ],
+        "output_folder_base": "/exp/dune/app/users/dpullia/neutrino_search_selection/out/new_cuts/single/official_5_MC_wnp04/"
+    },
+    "analysis": {
+        "apply_cuts": true,
+        "nbins": 40,
+        "TP_RATE": "all"
+    },
+    "run": {
+        "SPILL_STATUS": "on",
+        "label": "MC Neutrinos (wnp04)",
+        "GET_TRUTH": true,
+        "WEIGHT_MODE": "POT_1hour",
+        "USE_COMBINED": true,
+        "TP_RATE": "mc",
+        "tp_monitor_files": [],
+        "run_parameters": {
+            "spill_on": {
+                "total_POT": 4.059e+16,
+                "total_time": 16.5387
+            },
+            "spill_off": {
+                "total_POT": 0,
+                "total_time": 44.6886
+            },
+            "spill_all": {
+                "total_POT": 4.059e+16,
+                "total_time": 61.2273
+            }
+        }
+    },
+    "timing": {
+        "total_time_high_tp_rate": 8.0747,
+        "total_time_low_tp_rate": 8.464,
+        "total_time_all_tp_rate": 16.5387
+    },
+    "events_target": []
+}

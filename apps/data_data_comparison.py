@@ -19,11 +19,15 @@ from name_index_association import *
 
 parser = argparse.ArgumentParser(description='Process some integers.')
 parser.add_argument('-j', type=str, help='the json file with the parameters')
+parser.add_argument('--plot-format', type=str, choices=['png', 'pdf'], default=None, help='format of the saved plots (overrides "plot_format" in the json, default png)')
 args = parser.parse_args()
 
 # Load the parameters from the json file
 with open(args.j) as f:
     parameters = json.load(f)
+apply_cut_thresholds_override(parameters)
+
+set_plot_format(args.plot_format or parameters.get("plot_format", "png"))
 
 
 output_folder_base = parameters["folders"]["output_folder_base"]

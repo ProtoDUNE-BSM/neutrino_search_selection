@@ -18,8 +18,27 @@ plt.rcParams.update({
     "ytick.labelsize": 12,
     "legend.fontsize": 12,
     "lines.linewidth": 2,
-    "grid.alpha": 0.5
+    "grid.alpha": 0.5,
+    "pdf.fonttype": 42,  # embed TrueType fonts in PDFs (selectable text, LaTeX friendly)
 })
+
+# output format of all saved figures, set by the apps via set_plot_format()
+PLOT_FORMAT = "png"
+
+def set_plot_format(plot_format):
+    global PLOT_FORMAT
+    if plot_format not in ("png", "pdf"):
+        raise ValueError(f"Unknown plot format: {plot_format}. Use 'png' or 'pdf'.")
+    PLOT_FORMAT = plot_format
+
+def save_figure(path, **kwargs):
+    # the extension in path is replaced by PLOT_FORMAT
+    path = os.path.splitext(path)[0] + "." + PLOT_FORMAT
+    if PLOT_FORMAT == "pdf":
+        # vector output for the thesis: trim whitespace, rasterized elements (e.g. hist2d) at 300 dpi
+        kwargs["dpi"] = max(kwargs.get("dpi", 0), 300)
+        kwargs.setdefault("bbox_inches", "tight")
+    plt.savefig(path, **kwargs)
 
 def create_passing_matrix(all_events, passing_index, weights=None, parameters=None):
     true_positives = 0
@@ -63,7 +82,7 @@ def plot_matrix(tp, fp, tn, fn, save_name, title, parameters=None):
     plt.yticks([0.5, 1.5], ["True not neutrino", "True neutrino"], fontsize=12)
     plt.subplots_adjust(left=0.26)
     plt.title(title, fontsize=16)
-    plt.savefig(save_name)
+    save_figure(save_name)
     plt.clf()
 
 
@@ -480,7 +499,7 @@ def triple_hist(hist_sig, sig_weights, hist_bkg, bkg_weights, parameters=None, o
     plt.title(f"{title}: Normalized.")
     plt.legend()
     plt.grid()
-    plt.savefig(os.path.join(output_folder_normalized, f"{plot_name}_normalized.png"))
+    save_figure(os.path.join(output_folder_normalized, f"{plot_name}_normalized.png"))
     plt.clf()
 
     plt.hist(hist_bkg, bins=bins, label=label_bkg, density=False, range=range, color=color_bkg, alpha=0.5)
@@ -494,7 +513,7 @@ def triple_hist(hist_sig, sig_weights, hist_bkg, bkg_weights, parameters=None, o
     plt.title(f"{title}: Absolute.")
     plt.legend()
     plt.grid()
-    plt.savefig(os.path.join(output_folder_absolute, f"{plot_name}_absolute.png"))
+    save_figure(os.path.join(output_folder_absolute, f"{plot_name}_absolute.png"))
     plt.clf()
 
     plt.hist(hist_bkg, bins=bins, label=label_bkg, density=False, range=range, weights=bkg_weights, color=color_bkg, alpha=0.5)
@@ -508,7 +527,7 @@ def triple_hist(hist_sig, sig_weights, hist_bkg, bkg_weights, parameters=None, o
     plt.title(f"{title}: 1 hour.")
     plt.legend()
     plt.grid()
-    plt.savefig(os.path.join(output_folder_1hour, f"{plot_name}_1hour.png"))
+    save_figure(os.path.join(output_folder_1hour, f"{plot_name}_1hour.png"))
     plt.clf()
 
     
@@ -536,7 +555,7 @@ def triple_hist(hist_sig, sig_weights, hist_bkg, bkg_weights, parameters=None, o
     plt.title(f"{title}: Full data time.")
     plt.legend()
     plt.grid()
-    plt.savefig(os.path.join(output_folder_full_time, f"{plot_name}_full_sig_time.png"))
+    save_figure(os.path.join(output_folder_full_time, f"{plot_name}_full_sig_time.png"))
     plt.clf()
     plt.close()
 
@@ -581,7 +600,7 @@ def triple_hist_stack(hist_sig, sig_weights, hist_bkg, bkg_weights, hist_mc, mc_
     plt.title(f"{title}: Normalized.")
     plt.legend()
     plt.grid()
-    plt.savefig(os.path.join(output_folder_normalized, f"{plot_name}_normalized.png"))
+    save_figure(os.path.join(output_folder_normalized, f"{plot_name}_normalized.png"))
     plt.clf()
 
     plt.hist([hist_bkg, hist_mc], bins=bins, label=[label_bkg, "Neutrino MC"], density=False, range=range, color=[color_bkg, color_mc], alpha=0.5, weights=[bkg_weights, mc_weights], stacked=True)
@@ -595,7 +614,7 @@ def triple_hist_stack(hist_sig, sig_weights, hist_bkg, bkg_weights, hist_mc, mc_
     plt.title(f"{title}: Absolute.")
     plt.legend()
     plt.grid()
-    plt.savefig(os.path.join(output_folder_absolute, f"{plot_name}_absolute.png"))
+    save_figure(os.path.join(output_folder_absolute, f"{plot_name}_absolute.png"))
     plt.clf()
 
     plt.hist([hist_bkg, hist_mc], bins=bins, label=[label_bkg, "Neutrino MC"], density=False, range=range, weights=[bkg_weights, mc_weights], color=[color_bkg, color_mc], alpha=0.5, stacked=True)
@@ -609,7 +628,7 @@ def triple_hist_stack(hist_sig, sig_weights, hist_bkg, bkg_weights, hist_mc, mc_
     plt.title(f"{title}: 1 hour.")
     plt.legend()
     plt.grid()
-    plt.savefig(os.path.join(output_folder_1hour, f"{plot_name}_1hour.png"))
+    save_figure(os.path.join(output_folder_1hour, f"{plot_name}_1hour.png"))
     plt.clf()
 
     
@@ -638,7 +657,7 @@ def triple_hist_stack(hist_sig, sig_weights, hist_bkg, bkg_weights, hist_mc, mc_
     plt.title(f"{title}: Full data time.")
     plt.legend()
     plt.grid()
-    plt.savefig(os.path.join(output_folder_full_time, f"{plot_name}_full_sig_time.png"))
+    save_figure(os.path.join(output_folder_full_time, f"{plot_name}_full_sig_time.png"))
     plt.clf()
     plt.close()
 
@@ -676,7 +695,7 @@ def triple_hist_single(hist_sig, sig_weights, parameters=None, output_folder=Non
     plt.title(f"{title}: Normalized.")
     plt.legend()
     plt.grid()
-    plt.savefig(os.path.join(output_folder_normalized, f"{plot_name}_normalized.png"))
+    save_figure(os.path.join(output_folder_normalized, f"{plot_name}_normalized.png"))
     plt.clf()
 
     plt.hist(hist_sig, bins=bins, label=label_sig, density=False, range=range, color=color_sig, alpha=0.5)
@@ -688,7 +707,7 @@ def triple_hist_single(hist_sig, sig_weights, parameters=None, output_folder=Non
     plt.title(f"{title}: Absolute.")
     plt.legend()
     plt.grid()
-    plt.savefig(os.path.join(output_folder_absolute, f"{plot_name}_absolute.png"))
+    save_figure(os.path.join(output_folder_absolute, f"{plot_name}_absolute.png"))
     plt.clf()
 
     plt.hist(hist_sig, bins=bins, label=label_sig, density=False, range=range, weights=sig_weights, color=color_sig, alpha=0.5)
@@ -700,7 +719,7 @@ def triple_hist_single(hist_sig, sig_weights, parameters=None, output_folder=Non
     plt.title(f"{title}: 1 hour.")
     plt.legend()
     plt.grid()
-    plt.savefig(os.path.join(output_folder_1hour, f"{plot_name}_1hour.png"))
+    save_figure(os.path.join(output_folder_1hour, f"{plot_name}_1hour.png"))
     plt.clf()
 
     
@@ -719,7 +738,7 @@ def triple_hist_single(hist_sig, sig_weights, parameters=None, output_folder=Non
     plt.title(f"{title}: Full data time.")
     plt.legend()
     plt.grid()
-    plt.savefig(os.path.join(output_folder_full_time, f"{plot_name}_full_sig_time.png"))
+    save_figure(os.path.join(output_folder_full_time, f"{plot_name}_full_sig_time.png"))
     plt.clf()
     plt.close()
 

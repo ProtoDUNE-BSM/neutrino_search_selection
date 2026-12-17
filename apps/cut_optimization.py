@@ -20,16 +20,22 @@ from name_index_association import *
 
 parser = argparse.ArgumentParser(description='Process some integers.')
 parser.add_argument('-j', type=str, help='the json file with the parameters')
+parser.add_argument('--plot-format', type=str, choices=['png', 'pdf'], default=None, help='format of the saved plots (overrides "plot_format" in the json, default png)')
 args = parser.parse_args()
 
 # Load the parameters from the json file
 with open(args.j) as f:
     parameters = json.load(f)
 
+set_plot_format(args.plot_format or parameters.get("plot_format", "png"))
+
 nsteps = parameters["settings"]["nsteps"]
 nwalkers = parameters["settings"]["nwalkers"]
 nburn = parameters["settings"]["nburn"]
 skip_optimization_requested = parameters["settings"].get("skip_optimization", 0) == 1
+initial_position = parameters["settings"].get("initial_position", "random")  # "random" (uniform in the box) or "loosest"
+min_mc_rate = parameters["settings"].get("min_mc_rate", 3)  # minimum MC neutrino rate after cuts (normalised weights)
+min_bkg_events = parameters["settings"].get("min_bkg_events", 5)  # minimum raw off spill events after cuts
 
 events_target = parameters["events_target"] if "events_target" in parameters else None
 
@@ -419,7 +425,7 @@ def log_likelihood(theta, mc_events, mc_weights, data_events, data_weights):
     data_weights_cut_sum = np.sum(data_weights[data_mask])
     n_data_cut = np.count_nonzero(data_mask)
 
-    if n_data_cut < 5 or mc_weights_cut_sum < 3:
+    if n_data_cut < min_bkg_events or mc_weights_cut_sum < min_mc_rate:
         return -1e10 # if too few events pass the cuts, return a very low likelihood to discourage the optimizer from going in that direction
 
     T_on = 7.65 + 8.88
@@ -505,6 +511,26 @@ threshold_boundaries = {
     "roi_z_size_min": (0, 50), 
     "roi_z_vertex_distance_max": (0, 50),
     "tail_length_density_max": (0, 1),
+}
+# optional per-json override of the ranges, e.g. "threshold_boundaries": {"direction_z_max": [0.8, 0.99]}
+for key, bounds in parameters["settings"].get("threshold_boundaries", {}).items():
+    if key not in threshold_boundaries:
+        raise KeyError(f"Unknown threshold {key} in settings.threshold_boundaries")
+    threshold_boundaries[key] = tuple(bounds)
+print("Threshold ranges:", threshold_boundaries)
+
+# most permissive edge of each range (cuts of type "> threshold" loosest at the lower bound, "< threshold" at the upper)
+loosest_thresholds = {
+    "vertex_z_min": threshold_boundaries["vertex_z_min"][0],
+    "vertex_y_max": threshold_boundaries["vertex_y_max"][1],
+    "num_pf_particles_min": threshold_boundaries["num_pf_particles_min"][0],
+    "direction_z_max": threshold_boundaries["direction_z_max"][0],
+    "energy_first10cm_min": threshold_boundaries["energy_first10cm_min"][0],
+    "energy_fifth10cm_min": threshold_boundaries["energy_fifth10cm_min"][0],
+    "energy_fifteenth10cm_min": threshold_boundaries["energy_fifteenth10cm_min"][0],
+    "roi_z_size_min": threshold_boundaries["roi_z_size_min"][0],
+    "roi_z_vertex_distance_max": threshold_boundaries["roi_z_vertex_distance_max"][1],
+    "tail_length_density_max": threshold_boundaries["tail_length_density_max"][1],
 }
 
 threshold_pretty_names = {
@@ -593,7 +619,15 @@ if skip_optimization:
 else:
     # Run the MCMC sampler
     ndim = len(manual_guess_parameters)
-    initial_params = np.random.rand(nwalkers, len(manual_guess_parameters)) * [threshold_boundaries[key][1] - threshold_boundaries[key][0] for key in threshold_boundaries.keys()] + [threshold_boundaries[key][0] for key in threshold_boundaries.keys()]
+    widths = np.array([threshold_boundaries[key][1] - threshold_boundaries[key][0] for key in threshold_boundaries.keys()])
+    if initial_position == "loosest":
+        # walkers in a small ball (5% of each range) at the most permissive corner, pointing inwards
+        start = np.array([loosest_thresholds[key] for key in threshold_boundaries.keys()])
+        inward = np.array([1 if loosest_thresholds[key] == threshold_boundaries[key][0] else -1 for key in threshold_boundaries.keys()])
+        initial_params = start + inward * np.random.rand(nwalkers, ndim) * 0.05 * widths
+    else:
+        initial_params = np.random.rand(nwalkers, len(manual_guess_parameters)) * widths + [threshold_boundaries[key][0] for key in threshold_boundaries.keys()]
+    print(f"Initial position: {initial_position}, min MC rate: {min_mc_rate}, min bkg events: {min_bkg_events}")
     sampler = emcee.EnsembleSampler(nwalkers, ndim, logpost, args=(mc_events, mc_weights, data_events, data_weights))
     sampler.run_mcmc(initial_params, nsteps, progress=True)
 
@@ -608,7 +642,7 @@ else:
     plt.xlabel("Log likelihood")
     plt.ylabel("Number of samples")
     plt.title("Histogram of log likelihood values")
-    plt.savefig(os.path.join(output_folder_base, "log_likelihood_histogram.png"))
+    save_figure(os.path.join(output_folder_base, "log_likelihood_histogram.png"))
     plt.close()
     # plot the sequence of likelihood values for each walker
     plt.figure()
@@ -616,7 +650,7 @@ else:
     plt.xlabel("Step number")
     plt.ylabel("Log likelihood")
     plt.title("Log likelihood values for each walker")
-    plt.savefig(os.path.join(output_folder_base, "log_likelihood_chains.png"))
+    save_figure(os.path.join(output_folder_base, "log_likelihood_chains.png"))
     plt.close()
 
 
@@ -628,7 +662,7 @@ else:
             axes[i].plot(samples[: , k, i], alpha=0.7)
         axes[i].set_xlabel("Step number")
 
-    plt.savefig(os.path.join(output_folder_base, "mcmc_chains.png"))
+    save_figure(os.path.join(output_folder_base, "mcmc_chains.png"))
     plt.close()
 
     # Get the best parameters
@@ -656,6 +690,9 @@ with open(os.path.join(output_folder_base, "cut_optimization_results.txt"), "w")
         "tail_length_density_max": best_params[9],
         "roi_z_scale_factor": 460/100
     }
+    # same thresholds as json, readable by the other apps via "cut_thresholds_file"
+    with open(os.path.join(output_folder_base, "best_cut_thresholds.json"), "w") as fj:
+        json.dump({key: float(value) for key, value in cut_thresholds_optimized.items()}, fj, indent=4)
     mc_events_cut, mc_weights_cut, mc_true_events_cut, mc_labels_cut, mc_filenames_cut, data_events_cut, data_weights_cut, data_labels_cut, data_filenames_cut = apply_all_cuts(
         mc_events, mc_weights, mc_true_events, mc_labels, mc_filenames,
         data_events, data_weights, data_labels, data_filenames,
@@ -724,7 +761,7 @@ with open(os.path.join(output_folder_base, "cut_optimization_results.txt"), "w")
     plt.ylabel("Number of events")
     plt.title("Distribution of vertex Z before and after cuts")
     plt.legend()
-    plt.savefig(os.path.join(output_folder_opt, "vertexZ_distribution_before_after_cuts.png"))
+    save_figure(os.path.join(output_folder_opt, "vertexZ_distribution_before_after_cuts.png"))
     plt.close() 
 
 # for each parameter, fix the others to the best value and vary it to see how the score changes, and plot the results
@@ -782,7 +819,7 @@ for i, key in enumerate(threshold_boundaries.keys()):
     axes[3].grid(True, alpha=0.3)
 
     plt.tight_layout(rect=[0, 0, 0.97, 1])
-    plt.savefig(os.path.join(output_folder_opt, f"{key}_score_efficiency_purity_significance.png"))
+    save_figure(os.path.join(output_folder_opt, f"{key}_score_efficiency_purity_significance.png"))
     plt.close()
 
     fig, axes = plt.subplots(1, 2, figsize=(12, 4))
@@ -803,7 +840,7 @@ for i, key in enumerate(threshold_boundaries.keys()):
     axes[1].grid(True, alpha=0.3)
 
     plt.tight_layout()
-    plt.savefig(os.path.join(output_folder_opt, f"{key}_total_events.png"))
+    save_figure(os.path.join(output_folder_opt, f"{key}_total_events.png"))
     plt.close()
 
 
@@ -877,7 +914,7 @@ for i, key in enumerate(threshold_boundaries.keys()):
     axes[3].grid(True, alpha=0.3)
 
     plt.tight_layout(rect=[0, 0, 0.97, 1])
-    plt.savefig(os.path.join(output_folder_def, f"{key}_score_efficiency_purity_significance.png"))
+    save_figure(os.path.join(output_folder_def, f"{key}_score_efficiency_purity_significance.png"))
     plt.close()
     
     fig, axes = plt.subplots(1, 2, figsize=(12, 4))
@@ -898,7 +935,7 @@ for i, key in enumerate(threshold_boundaries.keys()):
     axes[1].grid(True, alpha=0.3)
     
     plt.tight_layout()
-    plt.savefig(os.path.join(output_folder_def, f"{key}_total_events.png"))
+    save_figure(os.path.join(output_folder_def, f"{key}_total_events.png"))
     plt.close()
 
 

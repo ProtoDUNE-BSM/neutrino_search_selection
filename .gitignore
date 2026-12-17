@@ -3,3 +3,6 @@ out/
 out_old/
 *pycache*
 *extra_libs*
+claude_scripts/
+analysis_settings/2026
+.claude/
