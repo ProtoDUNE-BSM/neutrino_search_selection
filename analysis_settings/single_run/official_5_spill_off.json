@@ -6,7 +6,7 @@
             "/pnfs/dune/persistent/users/dpullia/2027/official_5_29918/fnal/23816",
             "/pnfs/dune/persistent/users/dpullia/2027/official_5_31036/fnal/23825"
         ],
-        "output_folder_base": "/exp/dune/app/users/dpullia/neutrino_search_selection/out/single/official_5_spill_off/"
+        "output_folder_base": "/exp/dune/app/users/dpullia/neutrino_search_selection/out/2026/single/official_5_spill_off/"
     },
     "analysis": {
         "apply_cuts": true,

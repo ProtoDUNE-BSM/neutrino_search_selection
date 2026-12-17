@@ -31,6 +31,7 @@ python/             Shared modules (apps add it to sys.path)
 
 analysis_settings/  JSONs, one folder per app; named official_{5,6}_<beam config>
   <app>/new_cuts/            official_5 with re-optimised thresholds (cut_thresholds_file)
+                             official_5 JSONs write to out/2026/ (archived production)
   2026/                      archive of pre-official_5 configs (gitignored)
 
 scripts/            Run from inside scripts/ with bash
@@ -41,7 +42,8 @@ scripts/            Run from inside scripts/ with bash
   make_official_6_settings.py  Generates the official_6 JSONs from the official_5 ones
   hadd_script.sh             Called by libs.get_files() when USE_COMBINED and combined.root is missing
 
-out/                Analysis output (gitignored)
+out/                Analysis output (gitignored); only official_6 results at top level
+  2026/                      archive: official_5 (incl. new_cuts), official_4 and older, past investigations
 old/                Archive of retired code and backups (gitignored)
 ```
 

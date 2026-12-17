@@ -1,11 +1,11 @@
 {
-    "cut_thresholds_file": "/exp/dune/app/users/dpullia/neutrino_search_selection/out/new_cuts/cut_optimization/official_5_wnp04_nsteps_5000/best_cut_thresholds.json",
+    "cut_thresholds_file": "/exp/dune/app/users/dpullia/neutrino_search_selection/out/2026/new_cuts/cut_optimization/official_5_wnp04_nsteps_5000/best_cut_thresholds.json",
     "folders": {
         "mother_folder_run": [
             "/pnfs/dune/persistent/users/dpullia/2027/official_5_29424/fnal/23823",
             "/pnfs/dune/persistent/users/dpullia/2027/official_5_29425/fnal/23824"
         ],
-        "output_folder_base": "/exp/dune/app/users/dpullia/neutrino_search_selection/out/new_cuts/single/official_5_wGIF_spill_on/"
+        "output_folder_base": "/exp/dune/app/users/dpullia/neutrino_search_selection/out/2026/new_cuts/single/official_5_wGIF_spill_on/"
     },
     "analysis": {
         "apply_cuts": true,

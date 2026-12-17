@@ -1,6 +1,6 @@
 {
     "folders": {
-        "output_folder_base": "/exp/dune/app/users/dpullia/neutrino_search_selection/out/multi_run/official_5"
+        "output_folder_base": "/exp/dune/app/users/dpullia/neutrino_search_selection/out/2026/multi_run/official_5"
     },
     "analysis": {
         "apply_cuts": [false, true],

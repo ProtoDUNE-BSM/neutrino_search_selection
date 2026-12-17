@@ -10,7 +10,7 @@
             "/pnfs/dune/persistent/users/dpullia/2027/official_5_MC_wnp04/fnal/23931",
             "/pnfs/dune/persistent/users/dpullia/2027/official_5_MC_wnp04/fnal/23932"
         ],
-        "output_folder_base": "/exp/dune/app/users/dpullia/neutrino_search_selection/out/new_cuts/cut_optimization/official_5_wnp04"
+        "output_folder_base": "/exp/dune/app/users/dpullia/neutrino_search_selection/out/2026/new_cuts/cut_optimization/official_5_wnp04"
     },
     "settings": {
         "nsteps": 5000,

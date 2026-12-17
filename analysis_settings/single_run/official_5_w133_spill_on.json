@@ -3,7 +3,7 @@
         "mother_folder_run": [
             "/pnfs/dune/persistent/users/dpullia/2027/official_5_29918/fnal/23816"
         ],
-        "output_folder_base": "/exp/dune/app/users/dpullia/neutrino_search_selection/out/single/official_5_w133_spill_on/"
+        "output_folder_base": "/exp/dune/app/users/dpullia/neutrino_search_selection/out/2026/single/official_5_w133_spill_on/"
     },
     "analysis": {
         "apply_cuts": true,

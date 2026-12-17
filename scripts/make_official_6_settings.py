@@ -97,6 +97,8 @@ def convert(obj, run, number_map):
                 obj = f"On spill data (w133, run {run})"
             elif obj == "MC Neutrinos (w133)":
                 obj = f"MC Neutrinos (w133, run {run} POT)"
+        # official_5 outputs are archived under out/2026/; official_6 writes to the main out/
+        obj = obj.replace("/out/2026/", "/out/")
         return obj.replace("official_5", "official_6")
     if isinstance(obj, (int, float)) and not isinstance(obj, bool):
         for old, new in number_map.items():
@@ -117,6 +119,7 @@ def check(obj, run):
     """No official_5 path or official_5-only number may survive."""
     text = json.dumps(obj)
     assert "official_5" not in text, text
+    assert "/out/2026/" not in text, text
     leftovers = [old for old, new in number_map(run).items() if old != new]
     def walk(o):
         if isinstance(o, dict):

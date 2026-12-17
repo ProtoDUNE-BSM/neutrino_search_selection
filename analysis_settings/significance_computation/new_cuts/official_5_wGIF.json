@@ -1,7 +1,7 @@
 {
     "folders": {
-        "data_data_output_folder_base": "/exp/dune/app/users/dpullia/neutrino_search_selection/out/new_cuts/standard_data_data/official_5_wGIF",
-        "output_folder_base": "/exp/dune/app/users/dpullia/neutrino_search_selection/out/new_cuts/significance_computation/official_5_wGIF"
+        "data_data_output_folder_base": "/exp/dune/app/users/dpullia/neutrino_search_selection/out/2026/new_cuts/standard_data_data/official_5_wGIF",
+        "output_folder_base": "/exp/dune/app/users/dpullia/neutrino_search_selection/out/2026/new_cuts/significance_computation/official_5_wGIF"
     },
     "analysis": {
         "apply_cuts": true,
